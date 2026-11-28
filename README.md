@@ -63,11 +63,12 @@ Job-Match-Pipeline/
 ```
 ---
 
-## 🚀 Como Replicar 
+## 🚀 Como Replicar
 
-1. Instalação Local
+### 1. Instalação Local
 
-git clone [https://github.com/engdalevedove/Job-Match-Pipeline.git](https://github.com/engdalevedove/Job-Match-Pipeline.git)
+```bash
+git clone https://github.com/engdalevedove/Job-Match-Pipeline.git
 cd Job-Match-Pipeline
 
 python -m venv .venv
@@ -77,19 +78,22 @@ python -m venv .venv
 # source .venv/bin/activate
 
 pip install -r requirements.txt
-cp .env.example .env   
+cp .env.example .env 
+```
+---
 
-2. Configuração e Execução 
+### 2. Configuração e Execução
 
-Crie um bot no Telegram via @BotFather e obtenha seu CHAT_ID via @userinfobot.
+1. Crie um bot no Telegram via `@BotFather` e obtenha seu `CHAT_ID` via `@userinfobot`.
+2. Preencha `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` no arquivo `.env`.
+3. Personalize suas skills e termos em `config/profile_config.yaml` e execute:
 
-Preencha TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID no arquivo .env.
-
-Personalize suas skills e termos em config/profile_config.yaml e execute:
-
+```bash
 python -m src.main
+```
 
-3. Deploy Automatizado (GitHub Actions)
+
+### 3. Deploy Automatizado (GitHub Actions)
 Cadastre TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID em Settings > Secrets and variables > Actions no seu repositório. O pipeline executará diariamente de forma autônoma.
 
 ## 👩‍💻 Autora
