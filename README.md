@@ -29,3 +29,68 @@ flowchart LR
     B --> C[Scoring Ponderado &\nFiltros Negativos]
     C --> D[(SQLite State DB\nSHA-256 Deduplication)]
     D -->|Apenas Vagas Inéditas| E[Telegram Bot API\nAlertas em Tempo Real]
+```
+
+## ⚙️ Engenharia & Decisões Técnicas
+
+- **Resiliência contra Rate Limiting (`src/scraper.py`):** Implementação de intervalos aleatórios (*jitter*) entre requisições e tratamento isolado de exceções por termo/fonte — se um portal oscilar, o restante do pipeline conclui normalmente.
+- **Desacoplamento por Configuração (`config/profile_config.yaml`):** Regras de negócio, termos de busca, pesos das competências (`Python`, `SQL`, `Power BI`, `DAX`, `Looker`, `GCP`, `ETL/ELT`, `Automação`) e palavras de exclusão ficam isolados em YAML, permitindo adaptar o pipeline para qualquer profissão sem alterar o código-fonte.
+- **Estado Versionado sem Infraestrutura Externa (`daily_job_scraper.yml`):** O workflow do GitHub Actions executa o ETL, atualiza o `data/jobs_history.db` e realiza o commit automático do novo estado no repositório (`[skip ci]`), mantendo custo zero de hospedagem.
+
+---
+
+## 📂 Estrutura do Projeto
+
+```text
+Job-Match-Pipeline/
+├── .github/workflows/
+│   └── daily_job_scraper.yml   # Orquestração agendada e commit de estado (CI/CD)
+├── config/
+│   └── profile_config.yaml     # Perfis de busca, pesos das skills e filtros
+├── data/
+│   └── jobs_history.db         # Banco SQLite para controle de idempotência
+├── src/
+│   ├── __init__.py
+│   ├── database.py             # Persistência SQLite e hashing SHA-256
+│   ├── matcher.py              # Engine de scoring ponderado e filtro de senioridade
+│   ├── notifier.py             # Formatação Markdown e disparo via Telegram API
+│   ├── scraper.py              # Extração multi-fonte com mitigação de HTTP 429
+│   └── main.py                 # Orquestrador principal do pipeline ETL
+├── .env.example                # Template de variáveis de ambiente
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+---
+
+## 🚀 Como Replicar 
+
+1. Instalação Local
+
+git clone [https://github.com/engdalevedove/Job-Match-Pipeline.git](https://github.com/engdalevedove/Job-Match-Pipeline.git)
+cd Job-Match-Pipeline
+
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# Linux / macOS:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+cp .env.example .env   
+
+2. Configuração e Execução 
+
+Crie um bot no Telegram via @BotFather e obtenha seu CHAT_ID via @userinfobot.
+
+Preencha TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID no arquivo .env.
+
+Personalize suas skills e termos em config/profile_config.yaml e execute:
+
+python -m src.main
+
+3. Deploy Automatizado (GitHub Actions)
+Cadastre TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID em Settings > Secrets and variables > Actions no seu repositório. O pipeline executará diariamente de forma autônoma.
+
+## 👩‍💻 Autora
+Tatiani Cristina Dalevedove — Engenheira de Produção & Cientista de Dados | Especialista em BI, SQL, Python e Automação de Processos.
